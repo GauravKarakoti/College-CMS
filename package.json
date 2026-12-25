@@ -18,12 +18,16 @@
   },
   "devEngines": {
     "packageManager": {
-      "name": "npm",
-      "version": "11.5.1"
+      "name": "bun",
+      "version": "1.2.15"
     }
   },
   "workspaces": [
     "apps/*",
     "packages/*"
-  ]
+  ],
+  "dependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
+    "jsonwebtoken": "^9.0.3"
+  }
 }

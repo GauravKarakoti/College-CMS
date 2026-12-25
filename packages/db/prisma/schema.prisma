@@ -1,0 +1,31 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model User {
+  id String @id @onCreate(uuid())
+  email String @unique
+  phone String @unique
+  password String
+  purchases Purchases[]
+}
+
+model Course {
+  id String @id @onCreate(uuid())
+  title String
+  slug String @unique    // super-30
+  purchase Purchases[]
+  calendarNotionId String
+}
+
+model Purchases {
+  id String @id @onCreate(uuid())
+  courseId String
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+  @@unique([userId, courseId])
+}
