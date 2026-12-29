@@ -1,13 +1,30 @@
 
 import { db } from "../prisma/db";
 
-// Seed one user, one course, and one purchase
+// Seed admin, student, one course, and one purchase
 async function main() {
+  const adminEmail = "admin@collegecms.com";
+  const adminPhone = "8888888888";
+
   const email = "student@collegecms.com";
   const phone = "9999999999";
   const slug = "super-30";
 
-  // Find or create user
+  // Find or create admin
+  let admin = await db.orm.public.User
+    .where({ email: adminEmail })
+    .first();
+
+  if (!admin) {
+    admin = await db.orm.public.User.create({
+      email: adminEmail,
+      phone: adminPhone,
+      password: "hashed_admin_password",
+      role: "ADMIN",
+    });
+  }
+
+  // Find or create student
   let user = await db.orm.public.User
     .where({ email })
     .first();
@@ -49,7 +66,7 @@ async function main() {
   }
 
   console.log("Seed completed!");
-  console.log({ user, course });
+  console.log({ admin, user, course });
 }
 
 main().catch(console.error);

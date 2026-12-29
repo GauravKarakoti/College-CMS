@@ -1,4 +1,3 @@
-import { PublicKey } from '@solana/web3.js';
 import { TSSWallet } from './wallet';
 import { TSSSigningService } from './signing';
 import { SolanaNetwork, TSSTransactionDetails, AggSignStepOneData, AggSignStepTwoData } from './types';

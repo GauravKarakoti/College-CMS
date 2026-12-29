@@ -8,7 +8,7 @@ import {
   CompleteSignature,
   AggregateWallet 
 } from './types';
-import * as nacl from 'tweetnacl';
+import nacl from 'tweetnacl';
 import { createTransferTx } from '../solana/tx';
 
 /**

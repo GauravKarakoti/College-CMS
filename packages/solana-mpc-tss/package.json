@@ -1,9 +1,14 @@
 {
   "name": "solana-mpc-tss-lib",
   "version": "1.0.0",
+  "type": "module",
   "description": "A comprehensive TypeScript library for Solana Multi-Party Computation (MPC) and Threshold Signature Schemes (TSS) - Compatible with ZenGo-X/solana-tss",
   "exports": {
-    "./mpc": "./src/index.ts"
+    "./mpc": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
   },
   "keywords": [
     "solana",

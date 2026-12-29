@@ -1,6 +1,6 @@
 import { PublicKey } from '@solana/web3.js';
 import { MPCSigner } from './Signer';
-import * as nacl from 'tweetnacl';
+import nacl from 'tweetnacl';
 
 /**
  * Initialize the WASM module and create an MPC signer
