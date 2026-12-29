@@ -26,6 +26,7 @@
   },
   "scripts": {
     "db:emit": "prisma contract emit",
-    "db:update": "prisma db update"
+    "db:update": "prisma db update",
+    "db:seed": "bun run prisma/seed.ts"
   }
 }

@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'c94a7c6708eb13b7e0dee649d4538c155ba9394e30082feff059d919c06615fa'>;
+  StorageHashBase<'6399dbc217f86b4c60625374b72a615f59b759f34656dc9e762d70a09e2f48f8'>;
 export type ExecutionHash =
-  ExecutionHashBase<'2817782d84962c9fa17a57b79f00648892fa826d516738612069cff5c736de19'>;
+  ExecutionHashBase<'e6fd3ae644e1dad3678d8d5ae0161c5ed3af1462cb7e836ac3440e369b067d92'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -290,7 +290,15 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
   : Encoded;
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 
-type FieldTypeOverrides = {};
+type FieldTypeOverrides = {
+  readonly public: {
+    readonly models: {
+      readonly User: {
+        readonly role: { readonly output: 'ADMIN' | 'USER'; readonly input: 'ADMIN' | 'USER' };
+      };
+    };
+  };
+};
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
   CodecTypes,
@@ -307,7 +315,13 @@ export type FieldInputTypes = FieldTypesFromDomain<
   'input',
   ContractBase['storage']['namespaces']
 >;
-type ColumnTypeOverrides = {};
+type ColumnTypeOverrides = {
+  readonly public: {
+    readonly User: {
+      readonly role: { readonly output: 'ADMIN' | 'USER'; readonly input: 'ADMIN' | 'USER' };
+    };
+  };
+};
 export type StorageColumnTypes = ColumnTypesFromStorage<
   ContractBase['storage'],
   CodecTypes,
@@ -332,6 +346,15 @@ export namespace Models {
     purchase: public_Purchases[];
     readonly [RelationKeys]?: 'purchase';
   };
+  export type public_KeyShare = {
+    createdAt: FieldOutputTypes['public']['KeyShare']['createdAt'];
+    id: FieldOutputTypes['public']['KeyShare']['id'];
+    publicKey: FieldOutputTypes['public']['KeyShare']['publicKey'];
+    secretKey: FieldOutputTypes['public']['KeyShare']['secretKey'];
+    updateAt: FieldOutputTypes['public']['KeyShare']['updateAt'];
+    userId: FieldOutputTypes['public']['KeyShare']['userId'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Purchases = {
     courseId: FieldOutputTypes['public']['Purchases']['courseId'];
     id: FieldOutputTypes['public']['Purchases']['id'];
@@ -345,6 +368,8 @@ export namespace Models {
     id: FieldOutputTypes['public']['User']['id'];
     password: FieldOutputTypes['public']['User']['password'];
     phone: FieldOutputTypes['public']['User']['phone'];
+    publicKey: FieldOutputTypes['public']['User']['publicKey'];
+    role: FieldOutputTypes['public']['User']['role'];
     purchases: public_Purchases[];
     readonly [RelationKeys]?: 'purchases';
   };
@@ -353,6 +378,7 @@ export namespace Models {
 export declare const models: {
   public: {
     Course: Models.public_Course;
+    KeyShare: Models.public_KeyShare;
     Purchases: Models.public_Purchases;
     User: Models.public_User;
   };
@@ -405,6 +431,52 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['slug'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly KeyShare: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly publicKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly secretKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updateAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -498,6 +570,22 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly publicKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly role: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'USER'>;
+                  };
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
@@ -506,6 +594,12 @@ type ContractBase = Omit<
               ];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+          };
+          readonly valueSet: {
+            readonly Role: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ADMIN', 'USER'];
             };
           };
         };
@@ -519,6 +613,7 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly Course: { readonly namespace: 'public' & NamespaceId; readonly model: 'Course' };
+    readonly KeyShare: { readonly namespace: 'public' & NamespaceId; readonly model: 'KeyShare' };
     readonly Purchases: { readonly namespace: 'public' & NamespaceId; readonly model: 'Purchases' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
@@ -566,6 +661,55 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly slug: { readonly column: 'slug' };
                 readonly title: { readonly column: 'title' };
+              };
+            };
+          };
+          readonly KeyShare: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly publicKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly secretKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updateAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'KeyShare';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly publicKey: { readonly column: 'publicKey' };
+                readonly secretKey: { readonly column: 'secretKey' };
+                readonly updateAt: { readonly column: 'updateAt' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -635,6 +779,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly publicKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly role: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
               readonly purchases: {
@@ -657,9 +809,26 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly password: { readonly column: 'password' };
                 readonly phone: { readonly column: 'phone' };
+                readonly publicKey: { readonly column: 'publicKey' };
+                readonly role: { readonly column: 'role' };
               };
             };
           };
+        };
+        readonly enum: {
+          readonly Role: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
+              { readonly name: 'USER'; readonly value: 'USER' },
+            ];
+          };
+        };
+        readonly enumMemberTypes?: {
+          readonly Role: readonly [
+            { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
+            { readonly name: 'USER'; readonly value: 'USER' },
+          ];
         };
       };
     };
@@ -699,6 +868,38 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Course';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'KeyShare';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'KeyShare';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'KeyShare';
+            readonly field: 'updateAt';
             readonly namespace: 'public';
           };
         },
